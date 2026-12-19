@@ -141,15 +141,14 @@ def decode_filename(part, fallback_filename, mid):
     else:
         decoded_name = decode_header(part.get_filename())
 
-        if isinstance(decoded_name[0][0], str):
-            return decoded_name[0][0]
-        else:
-            try:
-                name_encoding = decoded_name[0][1]
-                return decoded_name[0][0].decode(name_encoding)
-            except:
-                print('Could not decode %s %s attachment name.' % (mid, fallback_filename))
-                return fallback_filename
+        try:
+            return ''.join(
+                data if isinstance(data, str) else data.decode(charset or 'ascii')
+                for data, charset in decoded_name
+            )
+        except (LookupError, UnicodeError):
+            print('Could not decode %s %s attachment name.' % (mid, fallback_filename))
+            return fallback_filename
 
 
 def write_to_disk(part, file_path):
